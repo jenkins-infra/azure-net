@@ -306,12 +306,20 @@ module "release_ci_jenkins_io_sponsored_vnet" {
   outbound_ip_count  = 2
   tags               = local.default_tags
   location           = var.location
-  vnet_address_space = ["10.5.8.0/23"] # 10.5.8.0 - 10.5.9.255
+  vnet_address_space = ["10.5.8.0/22"] # 10.5.8.0 - 10.5.11.255
 
   subnets = [
     {
       name                                          = "release-ci-jenkins-io-sponsored-vnet-ephemeral-agents"
       address_prefixes                              = ["10.5.8.0/24"] # 10.5.8.1 - 10.5.8.254
+      service_endpoints                             = ["Microsoft.KeyVault", "Microsoft.Storage"]
+      delegations                                   = {}
+      private_link_service_network_policies_enabled = true
+      private_endpoint_network_policies             = "Enabled"
+    },
+    {
+      name                                          = "release-ci-jenkins-io-sponsored-vnet-commons"
+      address_prefixes                              = ["10.5.9.0/24"] # 10.5.8.1 - 10.5.8.254
       service_endpoints                             = ["Microsoft.KeyVault", "Microsoft.Storage"]
       delegations                                   = {}
       private_link_service_network_policies_enabled = true
