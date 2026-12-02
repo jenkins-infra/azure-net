@@ -115,6 +115,7 @@ module "private_vnet" {
     "${module.public_db_vnet.vnet_name}"                       = module.public_db_vnet.vnet_id,
     "${module.infra_ci_jenkins_io_sponsored_vnet.vnet_name}"   = module.infra_ci_jenkins_io_sponsored_vnet.vnet_id,
     "${module.cert_ci_jenkins_io_sponsored_vnet.vnet_name}"    = module.cert_ci_jenkins_io_sponsored_vnet.vnet_id,
+    "${module.release_ci_jenkins_io_sponsored_vnet.vnet_name}" = module.release_ci_jenkins_io_sponsored_vnet.vnet_id,
     "${module.trusted_ci_jenkins_io_sponsored_vnet.vnet_name}" = module.trusted_ci_jenkins_io_sponsored_vnet.vnet_id,
     "${module.privatek8s_sponsored_vnet.vnet_name}"            = module.privatek8s_sponsored_vnet.vnet_id,
   }
@@ -293,6 +294,37 @@ module "infra_ci_jenkins_io_sponsored_vnet" {
   }
 }
 
+module "release_ci_jenkins_io_sponsored_vnet" {
+  source = "./modules/azure-full-vnet"
+
+  providers = {
+    azurerm = azurerm.jenkins-sponsored
+  }
+
+  base_name          = "release-ci-jenkins-io-sponsored"
+  gateway_name       = "release-ci-jenkins-io-outbound-sponsored"
+  outbound_ip_count  = 2
+  tags               = local.default_tags
+  location           = var.location
+  vnet_address_space = ["10.5.8.0/23"] # 10.5.8.0 - 10.5.9.255
+
+  subnets = [
+    {
+      name                                          = "release-ci-jenkins-io-sponsored-vnet-ephemeral-agents"
+      address_prefixes                              = ["10.5.8.0/24"] # 10.5.8.1 - 10.5.8.254
+      service_endpoints                             = ["Microsoft.KeyVault", "Microsoft.Storage"]
+      delegations                                   = {}
+      private_link_service_network_policies_enabled = true
+      private_endpoint_network_policies             = "Enabled"
+    },
+  ]
+
+  peered_vnets = {
+    "${module.private_vnet.vnet_name}"              = module.private_vnet.vnet_id,
+    "${module.privatek8s_sponsored_vnet.vnet_name}" = module.privatek8s_sponsored_vnet.vnet_id,
+  }
+}
+
 module "privatek8s_sponsored_vnet" {
   source = "./modules/azure-full-vnet"
 
@@ -350,8 +382,9 @@ module "privatek8s_sponsored_vnet" {
   ]
 
   peered_vnets = {
-    "${module.private_vnet.vnet_name}"                       = module.private_vnet.vnet_id,
-    "${module.infra_ci_jenkins_io_sponsored_vnet.vnet_name}" = module.infra_ci_jenkins_io_sponsored_vnet.vnet_id,
+    "${module.private_vnet.vnet_name}"                         = module.private_vnet.vnet_id,
+    "${module.infra_ci_jenkins_io_sponsored_vnet.vnet_name}"   = module.infra_ci_jenkins_io_sponsored_vnet.vnet_id,
+    "${module.release_ci_jenkins_io_sponsored_vnet.vnet_name}" = module.release_ci_jenkins_io_sponsored_vnet.vnet_id,
   }
 }
 
