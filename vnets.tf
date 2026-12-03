@@ -307,6 +307,7 @@ module "release_ci_jenkins_io_sponsored_vnet" {
   tags               = local.default_tags
   location           = var.location
   vnet_address_space = ["10.5.8.0/22"] # 10.5.8.0 - 10.5.11.255
+  set_default_nsg    = true
 
   subnets = [
     {
