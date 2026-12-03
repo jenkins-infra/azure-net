@@ -24,8 +24,10 @@ resource "local_file" "jenkins_infra_data_report" {
       "outbound_ips" = concat(
         # Controller and Agents (CDF subscription)
         split(",", module.private_vnet.public_ip_list),
-        # Controller and Agents (Sponsored subscription)
+        # Controller and container agents (Sponsored subscription)
         split(",", module.privatek8s_sponsored_vnet.public_ip_list),
+        # VM agents
+        split(",", module.release_ci_jenkins_io_sponsored_vnet.public_ip_list),
       ),
     },
     "privatek8s-sponsored.jenkins.io" = {
@@ -37,11 +39,12 @@ resource "local_file" "jenkins_infra_data_report" {
       "outbound_ips" = [azurerm_public_ip.vpn_public.ip_address],
     },
     "vnets" = {
-      "cert-ci-jenkins-io-sponsored-vnet"    = module.cert_ci_jenkins_io_sponsored_vnet.vnet_address_space,
-      "privatek8s-sponsored"                 = module.privatek8s_sponsored_vnet.vnet_address_space,
-      "infra-ci-jenkins-io-sponsored-vnet"   = module.infra_ci_jenkins_io_sponsored_vnet.vnet_address_space,
       "private-vnet"                         = module.private_vnet.vnet_address_space,
+      "privatek8s-sponsored"                 = module.privatek8s_sponsored_vnet.vnet_address_space,
       "public-db-vnet"                       = module.public_db_vnet.vnet_address_space,
+      "cert-ci-jenkins-io-sponsored-vnet"    = module.cert_ci_jenkins_io_sponsored_vnet.vnet_address_space,
+      "infra-ci-jenkins-io-sponsored-vnet"   = module.infra_ci_jenkins_io_sponsored_vnet.vnet_address_space,
+      "release-ci-jenkins-io-sponsored-vnet" = module.release_ci_jenkins_io_sponsored_vnet.vnet_address_space,
       "trusted-ci-jenkins-io-sponsored-vnet" = module.trusted_ci_jenkins_io_sponsored_vnet.vnet_address_space,
     }
   })
