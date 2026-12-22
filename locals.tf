@@ -21,7 +21,7 @@ locals {
   }
 
   admin_public_ips = {
-    dduportal   = ["90.52.60.117"],
+    dduportal   = ["90.52.60.117","92.159.182.205"],
     mwaite      = ["162.142.59.220"],
     hlemeur     = ["82.67.38.76"],
     jay_jenkins = ["106.51.242.101"],
